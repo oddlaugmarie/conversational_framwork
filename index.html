@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conversational Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning explainer for university teachers, calm and clear
+   IDEA a lab poster: the model is the experiment you can switch on part by part
+   PICTURE the conversational framework drawn large, each box, arrow and cycle clickable
+   COLOUR oxford blue band, white panels, magenta for the active part
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT laptop: title, then model left and explanation right; phone: title, model, explanation */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1330);--ink:light-dark(#0b1f4b,#e8ecf7);--muted:light-dark(#4a5878,#a9b4cf);--line:light-dark(#d9deea,#24335c);--band:light-dark(#0b1f4b,#070f26);--panel:light-dark(#ffffff,#121f45);--soft:light-dark(#f2f4f9,#101b3d);--mag:light-dark(#e0115f,#ff4d8d);--ok:light-dark(#0a7d55,#4fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:12px}
+h3{font-size:20px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.lead{font-size:18px;max-width:62ch;color:#dfe5f5;margin-top:14px}
+.stage{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;margin-top:28px;align-items:stretch}
+.figwrap{overflow-x:auto;border-radius:12px}
+#cf{display:block;width:100%;min-width:600px;height:auto}
+#cf text{font-family:"Red Hat Text",system-ui,sans-serif;fill:#fff}
+#cf .nm{font-weight:600;font-size:17px}
+#cf .sub{font-size:14px;fill:#c9d2ea}
+#cf .bl{font-size:13px;fill:#aab6d6}
+#cf .bandr{fill:rgba(255,255,255,.06)}
+#cf .hit{cursor:pointer;outline:none}
+#cf .box rect{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.55);stroke-width:1.5;transition:fill .2s,stroke .2s}
+#cf .box.stu rect{stroke:#ff7aa8}
+#cf .box.on rect{fill:rgba(224,17,95,.32);stroke:#ff4d8d;stroke-width:3}
+#cf .hit:hover rect,#cf .hit:focus-visible rect{stroke:#fff;stroke-width:2.5}
+#cf .arr{fill:none;stroke:rgba(255,255,255,.5);stroke-width:2;transition:stroke .2s}
+#cf .arr.on{stroke:#ff4d8d;stroke-width:3.5}
+#cf .cyc circle{fill:var(--band);stroke:#fff;stroke-width:1.5}
+#cf .cyc text{font-weight:700;font-size:15px}
+#cf .cyc.on circle{fill:#e0115f;stroke:#ff4d8d}
+#cf .cyc:hover circle,#cf .cyc:focus-visible circle{stroke-width:3}
+#cf .lbl text{font-size:15px;fill:#dfe5f5}
+#cf .lbl rect{fill:transparent}
+#cf .lbl.on text{fill:#ff8db5;font-weight:600}
+#cf .lbl:hover text,#cf .lbl:focus-visible text{text-decoration:underline}
+.info{background:var(--panel);color:var(--ink);border-radius:12px;padding:22px 22px 18px;display:flex;flex-direction:column}
+.info .kind{font-size:14px;color:var(--muted);margin-bottom:6px}
+.info h3{margin-bottom:10px}
+.info .ex{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15.5px}
+.info .ex b,.info .tip b{display:block;font-size:14px;color:var(--muted);font-weight:600}
+.info .tip{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;cursor:pointer}
+.chip:hover{border-color:#fff}
+.chip[aria-pressed=true]{background:#e0115f;border-color:#e0115f}
+.chip:focus-visible,button:focus-visible,input:focus-visible+span{outline:3px solid #8fb4ff;outline-offset:2px}
+.hint{font-size:14px;color:#aab6d6;margin-top:10px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 22px;padding-block:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px;padding-block:8px}
+.nav a:hover{color:var(--mag)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:18px}
+.lvl{background:var(--soft);border-radius:12px;padding:20px}
+.lvl h3{margin-bottom:8px}
+.intro{max-width:70ch;color:var(--muted)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.type{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;background:var(--panel)}
+.type h3{margin-bottom:6px}
+.type .eg{color:var(--muted);font-size:15.5px}
+.type .cy{margin-top:auto;padding-top:10px;font-size:14px;font-weight:600;color:var(--mag)}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;margin-top:18px;align-items:start}
+.acts{border:1px solid var(--line);border-radius:12px;padding:8px 8px 14px;background:var(--panel)}
+.acts label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer}
+.acts label:hover{background:var(--soft)}
+.acts input{width:20px;height:20px;accent-color:#e0115f;flex:none}
+.acts .row{display:flex;gap:10px;padding:8px 10px 0;flex-wrap:wrap}
+.btn{font:600 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.res{background:var(--soft);border-radius:12px;padding:22px}
+.score{font-family:"Red Hat Display",sans-serif;font-weight:700;font-size:clamp(34px,5vw,46px);line-height:1}
+.score small{font-size:18px;font-weight:500;color:var(--muted);margin-left:6px}
+.rows{margin:16px 0 0;padding:0;list-style:none}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.rows .nm{font-weight:600}
+.rows .by{grid-column:1/-1;font-size:14.5px;color:var(--muted)}
+.pill{font-size:13.5px;font-weight:600;padding:2px 10px;border-radius:12px;white-space:nowrap;align-self:start}
+.pill.yes{color:var(--ok);border:1.5px solid var(--ok)}
+.pill.no{color:var(--mag);border:1.5px solid var(--mag)}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tchips span{font-size:14px;padding:4px 12px;border-radius:14px;border:1.5px dashed var(--line);color:var(--muted)}
+.tchips span.yes{border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
+.sug{margin:8px 0 0;padding-left:20px}
+.sug li{margin-bottom:6px}
+.sub-h{font-weight:600;margin-top:18px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+.qs{max-width:72ch;padding-left:22px}
+.qs li{margin-bottom:10px}
+.call{background:var(--band);color:#fff;border-radius:12px;padding:20px 22px;max-width:72ch;margin-top:8px}
+.refs p{max-width:80ch}
+.refs a{color:var(--mag);overflow-wrap:anywhere}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}.tool{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.types{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.types{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <h1>Conversational Framework</h1>
+    <p class="lead">Studenter lærer best når undervisningen er en løpende samtale. De møter ideer, prøver dem ut, får tilbakemelding og justerer forståelsen sin. Diana Laurillards modell viser hvilke samtaler som må være med. Klikk på en del av modellen for å se hva den betyr.</p>
+
+    <div class="stage">
+      <div>
+        <div class="figwrap">
+          <svg id="cf" viewBox="0 0 760 410" role="group" aria-label="Modellen: lærer, student og medstudenter i samtale på begrepsnivå og praksisnivå">
+            <defs>
+              <marker id="mOff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,255,255,.6)"/></marker>
+              <marker id="mOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4d8d"/></marker>
+            </defs>
+            <text class="nm" x="120" y="24" text-anchor="middle">Lærer</text>
+            <text class="nm" x="380" y="24" text-anchor="middle">Student</text>
+            <text class="nm" x="640" y="24" text-anchor="middle">Medstudenter</text>
+
+            <rect class="bandr" x="6" y="40" width="748" height="146" rx="10"/>
+            <text class="bl" x="744" y="60" text-anchor="end">Begrepsnivå: teori og forklaringer</text>
+            <rect class="bandr" x="6" y="250" width="748" height="146" rx="10"/>
+            <text class="bl" x="744" y="270" text-anchor="end">Praksisnivå: handling og tilbakemelding</text>
+
+            <path class="arr" data-a="a1" d="M220 100H280"/>
+            <path class="arr" data-a="a1" d="M280 132H220"/>
+            <path class="arr" data-a="a3" d="M480 100H540"/>
+            <path class="arr" data-a="a3" d="M540 132H480"/>
+            <path class="arr" data-a="a2" d="M220 310H280"/>
+            <path class="arr" data-a="a2" d="M280 342H220"/>
+            <path class="arr" data-a="a4" d="M480 310H540"/>
+            <path class="arr" data-a="a4" d="M540 342H480"/>
+            <path class="arr" data-a="aD" d="M120 158V280"/>
+            <path class="arr" data-a="aA" d="M350 158V280"/>
+            <path class="arr" data-a="aR" d="M410 280V158"/>
+
+            <g class="hit box" data-k="tc" tabindex="0" role="button" aria-label="Lærerens begreper"><rect x="20" y="74" width="200" height="84" rx="10"/><text class="nm" x="120" y="104" text-anchor="middle">Lærerens begreper</text><text class="sub" x="120" y="126" text-anchor="middle">forklarer og presenterer,</text><text class="sub" x="120" y="144" text-anchor="middle">gir respons på ideer</text></g>
+            <g class="hit box stu" data-k="sc" tabindex="0" role="button" aria-label="Studentens begreper"><rect x="280" y="74" width="200" height="84" rx="10"/><text class="nm" x="380" y="104" text-anchor="middle">Studentens begreper</text><text class="sub" x="380" y="126" text-anchor="middle">formulerer og spør,</text><text class="sub" x="380" y="144" text-anchor="middle">uttrykker forståelse</text></g>
+            <g class="hit box" data-k="pc" tabindex="0" role="button" aria-label="Medstudentenes ideer"><rect x="540" y="74" width="200" height="84" rx="10"/><text class="nm" x="640" y="104" text-anchor="middle">Medstudentenes ideer</text><text class="sub" x="640" y="126" text-anchor="middle">forklarer og utfordrer,</text><text class="sub" x="640" y="144" text-anchor="middle">diskuterer</text></g>
+            <g class="hit box" data-k="tp" tabindex="0" role="button" aria-label="Lærerens oppgavemiljø"><rect x="20" y="280" width="200" height="84" rx="10"/><text class="nm" x="120" y="310" text-anchor="middle">Lærerens oppgavemiljø</text><text class="sub" x="120" y="332" text-anchor="middle">oppgave, lab, simulering</text><text class="sub" x="120" y="350" text-anchor="middle">med tilbakemelding</text></g>
+            <g class="hit box stu" data-k="sp" tabindex="0" role="button" aria-label="Studentens handlinger"><rect x="280" y="280" width="200" height="84" rx="10"/><text class="nm" x="380" y="310" text-anchor="middle">Studentens handlinger</text><text class="sub" x="380" y="332" text-anchor="middle">løser oppgaven,</text><text class="sub" x="380" y="350" text-anchor="middle">justerer etter respons</text></g>
+            <g class="hit box" data-k="pp" tabindex="0" role="button" aria-label="Medstudentenes arbeid"><rect x="540" y="280" width="200" height="84" rx="10"/><text class="nm" x="640" y="310" text-anchor="middle">Medstudentenes arbeid</text><text class="sub" x="640" y="332" text-anchor="middle">deler det de har laget,</text><text class="sub" x="640" y="350" text-anchor="middle">gir hverandre respons</text></g>
+
+            <g class="hit cyc" data-k="c1" tabindex="0" role="button" aria-label="Syklus 1"><circle cx="250" cy="116" r="14"/><text x="250" y="121" text-anchor="middle">1</text></g>
+            <g class="hit cyc" data-k="c3" tabindex="0" role="button" aria-label="Syklus 3"><circle cx="510" cy="116" r="14"/><text x="510" y="121" text-anchor="middle">3</text></g>
+            <g class="hit cyc" data-k="c2" tabindex="0" role="button" aria-label="Syklus 2"><circle cx="250" cy="326" r="14"/><text x="250" y="331" text-anchor="middle">2</text></g>
+            <g class="hit cyc" data-k="c4" tabindex="0" role="button" aria-label="Syklus 4"><circle cx="510" cy="326" r="14"/><text x="510" y="331" text-anchor="middle">4</text></g>
+
+            <g class="hit lbl" data-k="design" tabindex="0" role="button" aria-label="Læreren designer oppgaver"><rect x="124" y="200" width="140" height="34"/><text x="130" y="223">designer oppgaver</text></g>
+            <g class="hit lbl" data-k="adapt" tabindex="0" role="button" aria-label="Tilpasning"><rect x="262" y="200" width="82" height="34"/><text x="342" y="223" text-anchor="end">tilpasning</text></g>
+            <g class="hit lbl" data-k="reflect" tabindex="0" role="button" aria-label="Refleksjon"><rect x="416" y="200" width="86" height="34"/><text x="418" y="223">refleksjon</text></g>
+          </svg>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip" data-k="c1">Syklus 1</button>
+          <button class="chip" data-k="c2">Syklus 2</button>
+          <button class="chip" data-k="c3">Syklus 3</button>
+          <button class="chip" data-k="c4">Syklus 4</button>
+          <button class="chip" data-k="adapt">Tilpasning</button>
+          <button class="chip" data-k="reflect">Refleksjon</button>
+        </div>
+        <p class="hint">Bokser, tall og ord i figuren kan også klikkes.</p>
+      </div>
+      <aside class="info" id="info" aria-live="polite"></aside>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="band" style="padding-block:0">
+    <nav class="nav wrap" aria-label="Innhold">
+      <a href="#nivaer">To nivåer</a><a href="#typer">Seks læringstyper</a><a href="#sjekk">Sjekk opplegget ditt</a><a href="#sporsmal">Sjekkspørsmål</a><a href="#lesing">Videre lesning</a>
+    </nav>
+  </div>
+
+  <section class="band" id="nivaer">
+    <div class="wrap">
+      <h2>Læring skjer på to nivåer samtidig</h2>
+      <p class="intro">Samtalen mellom lærer og student foregår både om teori og gjennom handling. Det viktigste skjer i koblingen mellom de to nivåene, inne i studenten.</p>
+      <div class="two">
+        <div class="lvl"><h3>Begrepsnivået: teori</h3><p>Her utveksles forklaringer, spørsmål og forståelser. Du forklarer et begrep, studenten formulerer det med egne ord, og du korrigerer misforståelser.</p><p><b>Tilpasning:</b> Studenten bruker teorien til å løse oppgaven bedre.</p></div>
+        <div class="lvl"><h3>Praksisnivået: handling</h3><p>Her prøver studenten ut kunnskapen i en oppgave du har lagt til rette for, for eksempel et case, en lab eller en simulering. Studenten handler og ser resultatet.</p><p><b>Refleksjon:</b> Studenten bruker erfaringen til å revidere forståelsen av teorien.</p></div>
+      </div>
+      <p style="margin-top:16px;max-width:70ch">Teori uten praksis gir kunnskap studenten ikke kan bruke. Praksis uten teori gir ferdigheter studenten ikke forstår.</p>
+    </div>
+  </section>
+
+  <section class="band" id="typer" style="background:var(--soft)">
+    <div class="wrap">
+      <h2>Seks læringstyper</h2>
+      <p class="intro">Fra syklusene utleder Laurillard seks typer læringsaktivitet. Et godt emne har en blanding av dem. De fleste emner har for mye tilegnelse og for lite av resten.</p>
+      <div class="types">
+        <div class="type"><h3>Tilegnelse</h3><p>Studenten leser, lytter eller ser.</p><p class="eg">Forelesning, pensumlitteratur, video</p><div class="cy">Syklus 1, bare én vei</div></div>
+        <div class="type"><h3>Undersøkelse</h3><p>Studenten søker etter, vurderer og sammenligner kilder.</p><p class="eg">Finne og vurdere forskningsartikler om et tema</p><div class="cy">Syklus 1, drevet av studenten</div></div>
+        <div class="type"><h3>Diskusjon</h3><p>Studenten formulerer ideer, stiller spørsmål og svarer andre.</p><p class="eg">Seminar, diskusjonsforum, debatt</p><div class="cy">Syklus 1 og 3</div></div>
+        <div class="type"><h3>Praksis</h3><p>Studenten bruker kunnskapen i en oppgave og får tilbakemelding.</p><p class="eg">Regneoppgaver, lab, simulering, rollespill</p><div class="cy">Syklus 2, med tilpasning</div></div>
+        <div class="type"><h3>Samarbeid</h3><p>Studenten diskuterer og lager noe sammen med andre.</p><p class="eg">Gruppeprosjekt, felles problemløsning</p><div class="cy">Syklus 3 og 4</div></div>
+        <div class="type"><h3>Produksjon</h3><p>Studenten lager noe som viser hva hen har forstått.</p><p class="eg">Essay, presentasjon, poster, rapport</p><div class="cy">Syklus 1, og 4 når produktet deles</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="sjekk">
+    <div class="wrap">
+      <h2>Sjekk opplegget ditt</h2>
+      <p class="intro">Kryss av for aktivitetene i emnet eller undervisningsuken din. Verktøyet viser hvilke deler av samtalen som er med, og foreslår hva du kan legge til.</p>
+      <div class="tool">
+        <div class="acts">
+          <div id="acts"></div>
+          <div class="row"><button class="btn" id="reset" type="button">Tilbake til eksempelet</button><button class="btn" id="clear" type="button">Fjern alle kryss</button></div>
+        </div>
+        <div class="res" aria-live="polite">
+          <div class="score" id="score"></div>
+          <ul class="rows" id="rows"></ul>
+          <div class="sub-h">Læringstyper i opplegget</div>
+          <div class="tchips" id="tchips"></div>
+          <div id="sugwrap"></div>
+        </div>
+      </div>
+      <p class="note">Eksempelet som er krysset av fra start, er et typisk forelesningsbasert emne. Koblingen mellom aktiviteter og sykluser er forenklet.</p>
+    </div>
+  </section>
+
+  <section class="band" id="sporsmal" style="background:var(--soft)">
+    <div class="wrap">
+      <h2>Sjekkspørsmål til egen undervisning</h2>
+      <ol class="qs">
+        <li><b>Får studentene uttrykke sin egen forståelse?</b> Ikke bare lytte, men forklare, skrive eller argumentere.</li>
+        <li><b>Får de prøve kunnskapen i praksis?</b> En oppgave der de ser resultatet av det de gjør.</li>
+        <li><b>Får de tilbakemelding underveis?</b> Den kan komme fra deg, fra medstudenter eller fra selve oppgaven.</li>
+        <li><b>Snakker studentene med hverandre om faget?</b> Medstudenter kan forklare på en måte som ligger nær studentens egen forståelse.</li>
+        <li><b>Er det tid til refleksjon?</b> Studentene trenger å koble det de gjorde tilbake til teorien.</li>
+        <li><b>Hvilke av de seks læringstypene mangler?</b> Bytt ut litt tilegnelse med en av de andre.</li>
+      </ol>
+      <div class="call"><p style="margin:0"><b>Et lite grep å starte med:</b> Del en forelesning i to. Gi studentene en kort oppgave midt i (praksis), la dem sammenligne svar med sidemannen (diskusjon), og bruk de siste minuttene på de vanligste misforståelsene (tilbakemelding). Da har du aktivert flere av syklusene i én og samme time.</p></div>
+    </div>
+  </section>
+
+  <section class="band refs" id="lesing">
+    <div class="wrap">
+      <h2>Videre lesning</h2>
+      <p>Laurillard, D. (2002). <i>Rethinking university teaching: A conversational framework for the effective use of learning technologies</i> (2. utg.). Routledge. <a href="https://doi.org/10.4324/9781315012940">https://doi.org/10.4324/9781315012940</a><br><span style="color:var(--muted)">Den opprinnelige modellen med lærer og student.</span></p>
+      <p>Laurillard, D. (2012). <i>Teaching as a design science: Building pedagogical patterns for learning and technology</i>. Routledge. <a href="https://doi.org/10.4324/9780203125083">https://doi.org/10.4324/9780203125083</a><br><span style="color:var(--muted)">Utvider modellen med medstudenter og de seks læringstypene, og argumenterer for at lærere bør designe, teste og dele undervisningsopplegg.</span></p>
+      <footer>Figuren bygger på Laurillard (2012).</footer>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const INFO={
+  c1:{kind:'Syklus 1',t:'Lærerens kommunikasjon',d:'Samtalen om begreper mellom deg og studenten. Du forklarer, studenten formulerer sin forståelse eller stiller spørsmål, og du svarer på det studenten faktisk sa.',ex:'Forelesning med spørsmål underveis, skriftlige kommentarer på et utkast, veiledning.',tip:'En forelesning uten spørsmål går bare én vei. Syklusen blir først hel når studenten svarer og du gir respons.'},
+  c2:{kind:'Syklus 2',t:'Lærerens praksis',d:'Du lager et miljø der studenten kan handle og se konsekvensen: en oppgave, en lab, en simulering. Tilbakemeldingen kommer fra selve oppgaven, og studenten prøver igjen.',ex:'Quiz med forklaring på hvert svar, regneoppgaver med fasit, laboratorieøvelser, simuleringer.',tip:'La studentene prøve flere ganger. Det er i andre forsøk tilpasningen skjer.'},
+  c3:{kind:'Syklus 3',t:'Medstudentenes kommunikasjon',d:'Studentene diskuterer faget med hverandre. De må sette ord på egen forståelse, møter andre måter å tenke på og må forsvare eller justere ideene sine.',ex:'Gruppediskusjon, «snu deg til sidemannen», seminar, diskusjonsforum.',tip:'Gi diskusjonen et konkret spørsmål og et produkt, for eksempel ett felles svar per gruppe.'},
+  c4:{kind:'Syklus 4',t:'Medstudentenes praksis',d:'Studentene deler det de har laget og bruker hverandres arbeid. De ser andre løsninger på samme oppgave og gir hverandre tilbakemelding.',ex:'Medstudentvurdering, gruppeprosjekt, posterutstilling, delte løsninger i læringsplattformen.',tip:'Gi tydelige kriterier for tilbakemeldingen, ellers blir den fort «bra jobba».'},
+  adapt:{kind:'Inne i studenten',t:'Tilpasning',d:'Studenten bruker teorien til å endre hvordan oppgaven løses. Det skjer inne i studenten, men du kan legge til rette for det.',ex:'Be studentene begrunne valgene sine med begreper fra pensum før de løser oppgaven.',tip:'Oppgaver som kan løses uten teorien, gir ingen tilpasning.'},
+  reflect:{kind:'Inne i studenten',t:'Refleksjon',d:'Studenten bruker erfaringen fra oppgaven til å revidere forståelsen av teorien. Uten refleksjon blir praksis bare aktivitet.',ex:'Refleksjonsnotat etter lab, «hva overrasket deg?» etter en simulering, oppgaver som kobler case og teori.',tip:'Sett av tid til refleksjon rett etter praksis, mens erfaringen er fersk.'},
+  design:{kind:'Lærerens rolle',t:'Læreren designer oppgaver',d:'Din forståelse av faget avgjør hvilke oppgaver du lager. Et godt oppgavemiljø gir tilbakemelding som peker mot de viktige begrepene.',ex:'Velg oppgaver der typiske misforståelser gir et synlig feil resultat.',tip:'Spør deg selv: Hva skal studenten oppdage når hen gjør dette?'},
+  tc:{kind:'Begrepsnivå',t:'Lærerens begreper',d:'Din forståelse av faget, slik du presenterer og forklarer den. Den møter studentens forståelse i syklus 1.',ex:'Forelesning, fagtekster du har skrevet eller valgt, svar på studentenes spørsmål.',tip:'Lytt etter hvordan studentene forstår begrepet, ikke bare om de bruker ordet.'},
+  sc:{kind:'Begrepsnivå',t:'Studentens begreper',d:'Studentens forståelse av faget. Den endrer seg gjennom samtalene med deg og medstudentene, og gjennom refleksjon over praksis.',ex:'Det studenten sier i et seminar, skriver i et notat eller svarer på en quiz.',tip:'Studentens forståelse må bli synlig før du kan gi respons på den.'},
+  pc:{kind:'Begrepsnivå',t:'Medstudentenes ideer',d:'Medstudentene forstår faget på ulike måter. Nettopp forskjellene gjør diskusjonen lærerik.',ex:'En medstudent forklarer et begrep på en ny måte, eller utfordrer en påstand.',tip:'Bland grupper slik at ulike forståelser møtes.'},
+  tp:{kind:'Praksisnivå',t:'Lærerens oppgavemiljø',d:'Oppgaven, casen, laben eller simuleringen du har laget. Den gir studenten tilbakemelding på handlingene.',ex:'Et case med flere mulige valg, en simulering der studenten endrer verdier.',tip:'Tilbakemeldingen bør vise konsekvensen av valget, ikke bare rett eller galt.'},
+  sp:{kind:'Praksisnivå',t:'Studentens handlinger',d:'Det studenten gjør i oppgaven: velger, regner, bygger, skriver. Studenten ser resultatet og justerer.',ex:'Studenten løser en oppgave, ser at svaret blir feil og prøver en annen fremgangsmåte.',tip:'Gi rom for å feile uten at det teller på karakteren.'},
+  pp:{kind:'Praksisnivå',t:'Medstudentenes arbeid',d:'Det medstudentene har laget. Når det deles, kan studenten sammenligne, lære av andre løsninger og gi respons.',ex:'Utkast som deles i grupper, presentasjoner, felles dokumenter.',tip:'La studentene se flere løsninger på samme oppgave.'}
+};
+const REL={c1:['tc','sc','c1','a1'],c2:['tp','sp','c2','a2'],c3:['sc','pc','c3','a3'],c4:['sp','pp','c4','a4'],adapt:['sc','sp','adapt','aA'],reflect:['sc','sp','reflect','aR'],design:['tc','tp','design','aD'],tc:['tc','c1','a1','aD'],sc:['sc','c1','a1','c3','a3','aA','aR'],pc:['pc','c3','a3'],tp:['tp','c2','a2','aD'],sp:['sp','c2','a2','c4','a4','aA','aR'],pp:['pp','c4','a4']};
+const svg=document.getElementById('cf'),info=document.getElementById('info'),chips=document.querySelectorAll('#chips .chip');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function select(k){
+  const r=REL[k]||[];
+  svg.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',r.includes(el.dataset.k)));
+  svg.querySelectorAll('[data-a]').forEach(p=>{const on=r.includes(p.dataset.a);p.classList.toggle('on',on);p.setAttribute('marker-end',on?'url(#mOn)':'url(#mOff)')});
+  chips.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false'));
+  const i=INFO[k];
+  info.innerHTML='<div class="kind">'+esc(i.kind)+'</div><h3>'+esc(i.t)+'</h3><p>'+esc(i.d)+'</p><div class="ex"><b>I praksis</b>'+esc(i.ex)+'</div><div class="tip"><b>Tips</b>'+esc(i.tip)+'</div>';
+}
+svg.querySelectorAll('.hit').forEach(g=>{
+  g.addEventListener('click',()=>select(g.dataset.k));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(g.dataset.k)}});
+});
+chips.forEach(b=>b.addEventListener('click',()=>select(b.dataset.k)));
+select('c1');
+
+const ACTS=[
+  {id:'forelesning',n:'Forelesning',t:['Tilegnelse'],c:['1']},
+  {id:'pensum',n:'Lesing av pensum',t:['Tilegnelse'],c:['1']},
+  {id:'video',n:'Video eller podkast',t:['Tilegnelse'],c:['1']},
+  {id:'sok',n:'Litteratursøk og kildevurdering',t:['Undersøkelse'],c:['1']},
+  {id:'quiz',n:'Quiz med forklaring på svarene',t:['Praksis'],c:['2']},
+  {id:'oppg',n:'Regneoppgaver med fasit',t:['Praksis'],c:['2','A']},
+  {id:'lab',n:'Lab, case eller simulering',t:['Praksis'],c:['2','A']},
+  {id:'seminar',n:'Seminar med diskusjon',t:['Diskusjon'],c:['1','3']},
+  {id:'forum',n:'Diskusjonsforum',t:['Diskusjon'],c:['3']},
+  {id:'gruppe',n:'Gruppeprosjekt',t:['Samarbeid','Produksjon'],c:['3','4']},
+  {id:'peer',n:'Medstudentvurdering',t:['Samarbeid'],c:['4']},
+  {id:'innlev',n:'Innlevering med kommentarer fra lærer',t:['Produksjon'],c:['1']},
+  {id:'refl',n:'Refleksjonsnotat',t:['Produksjon'],c:['R']}
+];
+const PARTS=[
+  {k:'1',n:'Syklus 1 · Lærerens kommunikasjon',s:'Legg inn spørsmål underveis i forelesningen, og svar på det studentene faktisk sier.'},
+  {k:'2',n:'Syklus 2 · Lærerens praksis',s:'Gi en oppgave der studentene ser resultatet av det de gjør, for eksempel en quiz med forklaring på svarene.'},
+  {k:'3',n:'Syklus 3 · Medstudentenes kommunikasjon',s:'La studentene diskutere i par eller grupper, med et konkret spørsmål å svare på.'},
+  {k:'4',n:'Syklus 4 · Medstudentenes praksis',s:'La studentene dele det de har laget, og gi hverandre tilbakemelding etter kriterier.'},
+  {k:'A',n:'Tilpasning',s:'Gi oppgaver som ikke kan løses uten å bruke teorien.'},
+  {k:'R',n:'Refleksjon',s:'Avslutt praksisoppgaver med et kort refleksjonsnotat som kobler erfaring og teori.'}
+];
+const TYPES=['Tilegnelse','Undersøkelse','Diskusjon','Praksis','Samarbeid','Produksjon'];
+const DEF=['forelesning','pensum','innlev'];
+let sel;
+try{sel=JSON.parse(localStorage.getItem('cf-acts'))}catch(e){}
+if(!Array.isArray(sel))sel=DEF.slice();
+const actsEl=document.getElementById('acts');
+actsEl.innerHTML=ACTS.map(a=>'<label><input type="checkbox" id="a-'+a.id+'" value="'+a.id+'"><span>'+esc(a.n)+'</span></label>').join('');
+function save(){try{localStorage.setItem('cf-acts',JSON.stringify(sel))}catch(e){}}
+function render(){
+  ACTS.forEach(a=>{document.getElementById('a-'+a.id).checked=sel.includes(a.id)});
+  const chosen=ACTS.filter(a=>sel.includes(a.id));
+  const covered=PARTS.filter(p=>chosen.some(a=>a.c.includes(p.k)));
+  document.getElementById('score').innerHTML=covered.length+' av 6<small>deler av samtalen er med</small>';
+  document.getElementById('rows').innerHTML=PARTS.map(p=>{
+    const by=chosen.filter(a=>a.c.includes(p.k)).map(a=>a.n);
+    const ok=by.length>0;
+    return '<li><span class="nm">'+esc(p.n)+'</span><span class="pill '+(ok?'yes':'no')+'">'+(ok?'Med':'Mangler')+'</span><span class="by">'+(ok?esc(by.join(', ')):esc(p.s))+'</span></li>';
+  }).join('');
+  const tset=new Set(chosen.flatMap(a=>a.t));
+  document.getElementById('tchips').innerHTML=TYPES.map(t=>'<span class="'+(tset.has(t)?'yes':'')+'">'+esc(t)+'</span>').join('');
+  const miss=TYPES.filter(t=>!tset.has(t));
+  document.getElementById('sugwrap').innerHTML=chosen.length===0?'<p class="note">Kryss av minst én aktivitet for å se resultatet.</p>':(miss.length?'<p class="note">Mangler: '+esc(miss.join(', '))+'.</p>':'<p class="note">Alle seks læringstypene er med.</p>');
+}
+actsEl.addEventListener('change',e=>{const v=e.target.value;if(e.target.checked){if(!sel.includes(v))sel.push(v)}else{sel=sel.filter(x=>x!==v)}save();render()});
+document.getElementById('reset').addEventListener('click',()=>{sel=DEF.slice();save();render()});
+document.getElementById('clear').addEventListener('click',()=>{sel=[];save();render()});
+render();
+}
+</script>
+</body>
+</html>

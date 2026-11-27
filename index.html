@@ -34,7 +34,12 @@ p{margin:0 0 12px}
 #cf .nm{font-weight:600;font-size:17px}
 #cf .sub{font-size:14px;fill:#c9d2ea}
 #cf .bl{font-size:13px;fill:#aab6d6}
-#cf .bandr{fill:rgba(255,255,255,.06)}
+#cf .bandr.k{fill:rgba(143,211,255,.12);stroke:rgba(143,211,255,.55);stroke-width:1.5}
+#cf .bandr.p{fill:rgba(255,196,120,.10);stroke:rgba(255,196,120,.55);stroke-width:1.5}
+#cf .lv{font-size:15px;font-weight:700}
+#cf .lv.k{fill:#8fd3ff}
+#cf .lv.p{fill:#ffc478}
+#cf .lv tspan.d{font-weight:400;fill:#c9d2ea}
 #cf .hit{cursor:pointer;outline:none}
 #cf .box rect{fill:rgba(255,255,255,.07);stroke:rgba(255,255,255,.55);stroke-width:1.5;transition:fill .2s,stroke .2s}
 #cf .box.stu rect{stroke:#ff7aa8}
@@ -131,7 +136,7 @@ footer{font-size:14px;color:var(--muted)}
     <div class="stage">
       <div>
         <div class="figwrap">
-          <svg id="cf" viewBox="0 0 760 410" role="group" aria-label="Modellen: lærer, student og medstudenter i samtale på begrepsnivå og praksisnivå">
+          <svg id="cf" viewBox="0 0 760 386" role="group" aria-label="Modellen: lærer, student og medstudenter i samtale på begrepsnivå og praksisnivå">
             <defs>
               <marker id="mOff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="rgba(255,255,255,.6)"/></marker>
               <marker id="mOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4d8d"/></marker>
@@ -140,10 +145,10 @@ footer{font-size:14px;color:var(--muted)}
             <text class="nm" x="380" y="24" text-anchor="middle">Student</text>
             <text class="nm" x="640" y="24" text-anchor="middle">Medstudenter</text>
 
-            <rect class="bandr" x="6" y="40" width="748" height="146" rx="10"/>
-            <text class="bl" x="744" y="60" text-anchor="end">Begrepsnivå: teori og forklaringer</text>
-            <rect class="bandr" x="6" y="250" width="748" height="146" rx="10"/>
-            <text class="bl" x="744" y="270" text-anchor="end">Praksisnivå: handling og tilbakemelding</text>
+            <rect class="bandr k" x="6" y="38" width="748" height="134" rx="10"/>
+            <text class="lv k" x="740" y="61" text-anchor="end">Begrepsnivå <tspan class="d">· teori og forklaringer</tspan></text>
+            <rect class="bandr p" x="6" y="244" width="748" height="134" rx="10"/>
+            <text class="lv p" x="740" y="267" text-anchor="end">Praksisnivå <tspan class="d">· handling og tilbakemelding</tspan></text>
 
             <path class="arr" data-a="a1" d="M220 100H280"/>
             <path class="arr" data-a="a1" d="M280 132H220"/>
